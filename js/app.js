@@ -1,5 +1,7 @@
+import { getElement, updateInterface } from "./utils.js";
+
 const api = "https://crudcrud.com/api/594a57d0dee24f64b57744d91b1ccb1b/users";
-const table = document.getElementById("table");
+const table = getElement("table");
 
 async function createUser(name, email) {
   try {
@@ -8,15 +10,9 @@ async function createUser(name, email) {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ username: name, email: email }),
+      body: JSON.stringify({ name, email }),
     });
-
-    console.log(response);
-
     if (!response.ok) throw new Error("Response status: " + response.status);
-
-    const newUser = await response.json();
-
     getUsers();
   } catch (err) {
     console.log(err.message);
@@ -30,15 +26,8 @@ async function getUsers() {
     if (!response.ok) throw new Error("Response status: " + response.status);
 
     const users = await response.json();
-    users.forEach((e) => {
-      table.innerHTML += `
-        <tr>
-            <td>${e.username}</td>
-            <td>${e.email}</td>
-        </tr>`;
-    });
 
-    console.log(users);
+    updateInterface(users, table);
   } catch (err) {
     console.log(err.message);
     return null;
@@ -47,8 +36,8 @@ async function getUsers() {
 
 document.addEventListener("DOMContentLoaded", getUsers());
 
-document.getElementById("submit-btn").addEventListener("click", () => {
-  const email = document.getElementById("email");
-  const name = document.getElementById("name");
+getElement("submit-btn").addEventListener("click", () => {
+  const email = getElement("email");
+  const name = getElement("name");
   createUser(name.value, email.value);
 });
